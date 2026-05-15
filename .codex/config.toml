@@ -1,0 +1,53 @@
+# .codex/config.toml — Configuration projet OpenAI Codex pour PitchLab
+# Appliquée à toute session lancée depuis la racine de ce repo.
+# Référence : https://developers.openai.com/codex/config-reference
+
+# Modèle par défaut. Surclassable en session avec /model.
+model = "gpt-5.5"
+
+# Politique d'approbation par défaut : Codex demande avant action sensible.
+# Valeurs : "untrusted" | "on-request" | "on-failure" | "never"
+approval_policy = "on-request"
+
+# Sandbox par défaut : Codex peut lire/écrire dans le workspace mais pas en dehors.
+# Valeurs : "read-only" | "workspace-write" | "danger-full-access"
+sandbox_mode = "workspace-write"
+
+# Active la recherche web (vérifier une doc à jour). Schéma récent : "on" / "off".
+web_search = "on"
+
+# ──────────────────────────────────────────────────────────────────────────
+# Profils nommés — activables avec : codex --profile <name>
+# ──────────────────────────────────────────────────────────────────────────
+
+[profiles.plan]
+approval_policy = "on-request"
+sandbox_mode = "read-only"
+# Codex ne modifie rien — il propose un plan structuré (TP0, TP1.1, TP2.1, TP6.1, TP7.1, TP8.1).
+
+[profiles.code]
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+# Profil explicite pour distinguer Code de Plan dans la pédagogie.
+
+[profiles.review]
+approval_policy = "on-request"
+sandbox_mode = "read-only"
+# Revue de diff avant merge / livraison (TP1.3, TP4.3, TP8.4).
+
+[profiles.agent]
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+# Sessions parallèles pour subagents disjoints (TP7).
+
+# ──────────────────────────────────────────────────────────────────────────
+# Serveurs MCP — Model Context Protocol
+# ──────────────────────────────────────────────────────────────────────────
+
+# Activé au TP6. Tant que le serveur n'est pas implémenté, garder commenté
+# ou laisser tel quel : Codex signalera juste un warning au démarrage.
+[mcp_servers.market-intel]
+command = "node"
+args = ["apps/mcp/market-intel/src/server.js"]
+# Tools exposés : get_market_size, get_competitor_brief, list_industries
+# Resources : market://industries, market://competitors/{name}
