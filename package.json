@@ -10,9 +10,23 @@
   "scripts": {
     "dev:api": "npm run dev --workspace apps/api",
     "dev:web": "npm run dev --workspace apps/web",
+    "prepare": "husky || node -e \"process.exit(0)\"",
+    "lint": "eslint . --max-warnings=0",
+    "validate:seed-slides": "node --input-type=module -e \"import { z } from 'zod'; import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url'; const slideSchema = z.object({ id: z.string().regex(/^sld_[A-Za-z0-9_-]{10}$/), kind: z.enum(['cover','problem','solution','market','product','traction','team','ask','quote','closing']), title: z.string().min(1), body: z.string().min(1), notes: z.string().nullable(), order: z.number().int().positive() }); const deckSchema = z.object({ slides: z.array(slideSchema) }); const dir = path.resolve('apps/api/data'); const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((file) => /seed.*\\\\.js$|.*seed.*\\\\.js$/.test(file)) : []; for (const file of files) { const mod = await import(pathToFileURL(path.join(dir, file)).href); const decks = mod.seedDecks || mod.default; if (!Array.isArray(decks)) throw new Error(`${file} must export seedDecks or default as an array`); decks.forEach((deck, index) => deckSchema.parse(deck, { path: [file, index] })); }\"",
     "test": "npm test --workspace apps/api",
     "test:mcp": "npm test --workspace apps/mcp/market-intel",
     "build": "npm run build --workspace apps/web",
-    "ci": "npm test && npm run build"
+    "ci": "npm run lint && npm run validate:seed-slides && npm test --workspace apps/api && npm run build --workspace apps/web"
+  },
+  "lint-staged": {
+    "*.{js,jsx}": "eslint --max-warnings=0",
+    "apps/api/data/*seed*.js": "npm run validate:seed-slides --"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react": "^7.37.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0"
   }
 }

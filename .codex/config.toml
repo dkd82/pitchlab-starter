@@ -14,7 +14,7 @@ approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 
 # Active la recherche web (vérifier une doc à jour). Schéma récent : "on" / "off".
-web_search = "on"
+web_search = "live"
 
 # ──────────────────────────────────────────────────────────────────────────
 # Profils nommés — activables avec : codex --profile <name>
